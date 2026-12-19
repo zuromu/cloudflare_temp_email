@@ -29,6 +29,7 @@
 
 ### Correções de erros
 
+- fix: |Proxy IMAP| Enviar a cadeia de certificados completa no IMAP STARTTLS. O contexto IMAP carregava o PEM configurado com o `DefaultOpenSSLContextFactory` do Twisted, que mantém apenas o primeiro certificado, então clientes que não confiavam previamente no certificado intermediário não conseguiam verificar a conexão. Agora ele carrega todos os certificados do arquivo, como o servidor SMTP já faz.
 - fix: |Autenticação| Aplicar o limite de requisições por IP configurado ao login com senha de caixas de e-mail e contas de usuário e comparar as senhas em tempo constante. A comparação em tempo constante também se aplica às senhas de administração e de acesso ao site.
 - fix: |Frontend| Remover espaços e quebras de linha no início e no fim da credencial antes de entrar na caixa de correio.
 - fix: |Caixa postal| Caixas postais na lista de permissões podem usar um modelo personalizado no lugar do modelo padrão do site.

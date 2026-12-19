@@ -29,6 +29,7 @@
 
 ### Corrections des bugs
 
+- fix: |Proxy IMAP| Envoyer la chaîne de certificats complète lors du STARTTLS IMAP. Le contexte IMAP chargeait le PEM configuré avec le `DefaultOpenSSLContextFactory` de Twisted, qui ne conserve que le premier certificat : les clients ne faisant pas déjà confiance au certificat intermédiaire ne pouvaient pas vérifier la connexion. Il charge désormais tous les certificats du fichier, comme le fait déjà le serveur SMTP.
 - fix: |Authentification| Appliquer la limite de requêtes par IP configurée aux connexions par mot de passe aux boîtes mail et aux comptes utilisateur, et comparer les mots de passe en temps constant. La comparaison en temps constant s’applique aussi aux mots de passe d’administration et d’accès au site.
 - fix: |Interface| Supprimer les espaces et les sauts de ligne au début et à la fin du jeton avant la connexion à la boîte mail.
 - fix: |Boîte aux lettres| Les boîtes autorisées peuvent utiliser leur propre modèle à la place du modèle par défaut du site.

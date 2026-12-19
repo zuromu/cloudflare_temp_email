@@ -1,7 +1,10 @@
 import json
 import logging
+from pathlib import Path
 
 import httpx
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 from twisted.mail import imap4
 from zope.interface import implementer
 from twisted.cred.portal import Portal, IRealm
@@ -224,6 +227,28 @@ class CustomChecker:
         raise cred_error.UnauthorizedLogin(f"address_login failed: {res.status_code}")
 
 
+def _create_imap_tls_context_factory(cert_path: str, key_path: str):
+    """Serve the whole certificate chain on IMAP STARTTLS.
+
+    Twisted's DefaultOpenSSLContextFactory only calls
+    Context.use_certificate_file(), which keeps the first certificate of the
+    PEM and drops the intermediates, so clients that do not already trust the
+    intermediate cannot verify the connection. The SMTP side loads the whole
+    chain with SSLContext.load_cert_chain() (#1314).
+    """
+    certificates = x509.load_pem_x509_certificates(Path(cert_path).read_bytes())
+    if not certificates:
+        raise ValueError(f"No certificate found in {cert_path}")
+    private_key = serialization.load_pem_private_key(
+        Path(key_path).read_bytes(), password=None
+    )
+    return ssl.CertificateOptions(
+        privateKey=private_key,
+        certificate=certificates[0],
+        extraCertChain=list(certificates[1:]),
+    )
+
+
 def start_imap_server():
     _logger.info("Starting IMAP server on port %s", settings.imap_port)
 
@@ -236,9 +261,9 @@ def start_imap_server():
         )
     if has_cert and has_key:
         _logger.info("TLS enabled for IMAP (STARTTLS)")
-        context_factory = ssl.DefaultOpenSSLContextFactory(
-            settings.imap_tls_key,
+        context_factory = _create_imap_tls_context_factory(
             settings.imap_tls_cert,
+            settings.imap_tls_key,
         )
 
     portal = Portal(SimpleRealm(), [CustomChecker()])

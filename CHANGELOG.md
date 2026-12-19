@@ -29,6 +29,7 @@
 
 ### Bug Fixes
 
+- fix: |IMAP Proxy| Send the full certificate chain on IMAP STARTTLS. The IMAP context loaded the configured PEM with Twisted's DefaultOpenSSLContextFactory, which keeps only the first certificate, so clients that did not already trust the intermediate certificate failed to verify the connection. It now loads every certificate in the file, as the SMTP server already does.
 - fix: |Authentication| Apply the configured IP rate limit to mailbox and user password logins and use timing-safe password comparisons. Use timing-safe comparisons for admin and site passwords as well.
 - fix: |Frontend| Trim leading and trailing whitespace from mailbox credentials before login.
 - fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model.

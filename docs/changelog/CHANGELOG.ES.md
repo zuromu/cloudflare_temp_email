@@ -29,6 +29,7 @@
 
 ### Correcciones de errores
 
+- fix: |Proxy IMAP| Enviar la cadena de certificados completa en IMAP STARTTLS. El contexto IMAP cargaba el PEM configurado con `DefaultOpenSSLContextFactory` de Twisted, que solo conserva el primer certificado, por lo que los clientes que no confiaban de antemano en el certificado intermedio no podían verificar la conexión. Ahora carga todos los certificados del archivo, como ya hace el servidor SMTP.
 - fix: |Autenticación| Aplicar el límite de solicitudes por IP configurado al inicio de sesión con contraseña de buzones y cuentas de usuario y comparar las contraseñas en tiempo constante. La comparación en tiempo constante también se aplica a las contraseñas de administración y de acceso al sitio.
 - fix: |Frontend| Eliminar los espacios y saltos de línea al principio y al final de la credencial antes de iniciar sesión en el buzón.
 - fix: |Buzón| Los buzones de la lista de permitidos pueden usar un modelo personalizado en lugar del modelo predeterminado del sitio.

@@ -29,6 +29,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |IMAP Proxy| Bei IMAP STARTTLS die vollständige Zertifikatskette senden. Der IMAP-Kontext lud das konfigurierte PEM mit Twisteds `DefaultOpenSSLContextFactory`, das nur das erste Zertifikat behält, sodass Clients ohne Vertrauen in das Zwischenzertifikat die Verbindung nicht verifizieren konnten. Jetzt werden alle Zertifikate der Datei geladen, wie es der SMTP-Server bereits tut.
 - fix: |Authentifizierung| Die konfigurierte Ratenbegrenzung pro IP gilt jetzt auch für die Passwortanmeldung bei Postfächern und Benutzerkonten. Passwörter werden zeitkonstant verglichen. Dies gilt auch für Admin- und Website-Passwörter.
 - fix: |Frontend| Beim Anmelden am Postfach werden Leerzeichen und Zeilenumbrüche am Anfang und Ende des Zugangstokens automatisch entfernt.
 - fix: |Postfach| Postfächer auf der Freigabeliste können statt des Standardmodells der Instanz ein eigenes Modell verwenden.
